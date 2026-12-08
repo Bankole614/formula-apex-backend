@@ -70,6 +70,8 @@ KNOWN_MULTIWORD_ARTISTS = [
     "young jonn", "young-jonn",
     "seyi vibez", "seyi-vibez",
     "kidd carder", "kidd-carder",
+    "burna boy", "burna-boy",
+    "omah lay", "omah-lay",
     "playstarz music", "playstarz_music",
     "tatamusic", "lnplusmusic", "hitslab", "gr0za", "kulakovka", "astronautflute", "viacheslavstarostin"
 ]
@@ -161,12 +163,13 @@ def sync_frontend_playlist(playlist_items: list):
         json.dump(playlist_items, f, indent=2)
     print(f"✔ Standalone playlist manifest saved to: {backend_json}")
 
-    # 2. If running alongside frontend, sync to src/music/playlist.json
-    frontend_json = ROOT_DIR / "src" / "music" / "playlist.json"
-    if frontend_json.parent.exists():
-        with open(frontend_json, "w", encoding="utf-8") as f:
-            json.dump(playlist_items, f, indent=2)
-        print(f"✔ Frontend static fallback updated: {frontend_json}")
+    # 2. If running alongside frontend, sync to src/music/playlist.json (supports f1-game/ subfolder or root)
+    for frontend_json in [ROOT_DIR / "f1-game" / "src" / "music" / "playlist.json", ROOT_DIR / "src" / "music" / "playlist.json"]:
+        if frontend_json.parent.exists():
+            with open(frontend_json, "w", encoding="utf-8") as f:
+                json.dump(playlist_items, f, indent=2)
+            print(f"✔ Frontend static fallback updated: {frontend_json}")
+            break
 
 
 def main():

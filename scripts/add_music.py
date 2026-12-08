@@ -60,7 +60,7 @@ def main():
     parser.add_argument(
         "--bitrate", "-b",
         default="128k",
-        choices=["96k", "128k", "160k", "192k"],
+        choices=["64k", "80k", "96k", "128k", "160k", "192k"],
         help="Audio bitrate (default: 128k)."
     )
     args = parser.parse_args()
@@ -118,6 +118,9 @@ def main():
         clean_name = clean_filename(audio_file.name, existing_optimized)
         opt_path = output_dir / clean_name
         orig_size = audio_file.stat().st_size
+        if orig_size == 0:
+            print(f"\n[{idx}/{len(audio_files)}] ⚠ Skipping empty (0-byte) file: {audio_file.name}")
+            continue
 
         print(f"\n[{idx}/{len(audio_files)}] 🎧 Processing: {audio_file.name}")
         
@@ -184,9 +187,31 @@ def main():
             "isActive": True
         })
 
-    # Update in-game static fallback playlist
+    # Update in-game static fallback playlist with ALL active tracks from SQLite (existing + new)
     if playlist_items:
-        sync_frontend_playlist(playlist_items)
+        import sqlite3
+        all_tracks = playlist_items
+        try:
+            conn = sqlite3.connect(str(db_path))
+            rows = conn.execute(
+                "SELECT id, title, artist, duration, stream_url FROM music_tracks WHERE is_active = 1 ORDER BY sort_order ASC, id ASC"
+            ).fetchall()
+            conn.close()
+            if rows:
+                all_tracks = [
+                    {
+                        "id": r[0],
+                        "title": r[1],
+                        "artist": r[2],
+                        "duration": r[3],
+                        "streamUrl": r[4],
+                        "isActive": True,
+                    }
+                    for r in rows
+                ]
+        except Exception:
+            pass
+        sync_frontend_playlist(all_tracks)
 
     print("\n🎉 Import complete! Your songs are ready to play.")
 
