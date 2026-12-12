@@ -12,6 +12,9 @@ class LeaderboardSubmission(BaseModel):
     sectors: Optional[List[float]] = None
     compound: Optional[Any] = "M"
     ghostData: Optional[List[Dict[str, Any]]] = None  # Telemetry replay frames (x, y, heading, speed)
+    nationality: Optional[str] = Field(default="", max_length=4)
+    helmet: Optional[Dict[str, Any]] = None
+    driverOvr: Optional[int] = Field(default=None, ge=55, le=99)
 
 
 class LeaderboardEntryResponse(BaseModel):
@@ -26,4 +29,9 @@ class LeaderboardEntryResponse(BaseModel):
     compound: str
     date: str
     hasGhost: bool
+    verified: bool = False
+    username: Optional[str] = None
+    nationality: str = ""
+    helmet: Optional[Dict[str, Any]] = None
+    driverOvr: Optional[int] = None
 

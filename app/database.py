@@ -44,6 +44,21 @@ async def init_db():
             "CREATE INDEX IF NOT EXISTS idx_leaderboards_track ON leaderboards (track_name, time_ticks);"
         )
 
+        # Safe idempotent migration for verified driver identity columns on existing DBs
+        lb_cols = {
+            row[1]
+            for row in await (await db.execute("PRAGMA table_info(leaderboards);")).fetchall()
+        }
+        for col_name, col_def in [
+            ("user_id", "TEXT"),
+            ("username", "TEXT"),
+            ("nationality", "TEXT"),
+            ("helmet_json", "TEXT"),
+            ("driver_ovr", "INTEGER"),
+        ]:
+            if col_name not in lb_cols:
+                await db.execute(f"ALTER TABLE leaderboards ADD COLUMN {col_name} {col_def};")
+
         # Community Tracks Table (Custom circuits published from Circuit Architect)
         await db.execute(
             """
