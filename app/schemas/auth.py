@@ -57,8 +57,12 @@ class PublicProfileResponse(BaseModel):
     racesCompleted: int = 0
     championshipsWon: int = 0
     driverOfTheDayCount: int = 0
+    drivenRacesCount: int = 0
     fastestLapsCount: int = 0
     cleanRacesCount: int = 0
+    polesCount: int = 0
+    totalPositionsGained: int = 0
+    difficultyScoreSum: float = 0.0
     rivalRaceWins: int = 0
     rivalRaceLosses: int = 0
     recentForm: list = Field(default_factory=list)
