@@ -246,6 +246,9 @@ async def get_public_profile(username: str, db: aiosqlite.Connection = Depends(g
     achievements = stats.get("achievements") or {}
     garage_prefs = stats.get("garagePrefs") or {}
 
+    rivalry = stats.get("rivalry") or {}
+    recent_form = stats.get("recentForm") if isinstance(stats.get("recentForm"), list) else []
+
     return PublicProfileResponse(
         user=user,
         teamId=(career or {}).get("teamId", "scuderia"),
@@ -256,6 +259,13 @@ async def get_public_profile(username: str, db: aiosqlite.Connection = Depends(g
         racesCompleted=int(stats.get("racesCompleted", 0)),
         championshipsWon=int(stats.get("championshipsWon", 0)),
         driverOfTheDayCount=int(stats.get("driverOfTheDayCount", 0)),
+        fastestLapsCount=int(stats.get("fastestLapsCount", 0)),
+        cleanRacesCount=int(stats.get("cleanRacesCount", 0)),
+        rivalRaceWins=int(rivalry.get("playerRaceWins", 0)),
+        rivalRaceLosses=int(rivalry.get("rivalRaceWins", 0)),
+        recentForm=recent_form[-5:],
         unlockedAchievementsCount=len(achievements) if isinstance(achievements, dict) else 0,
         favouriteChassis=str(garage_prefs.get("model") or "procedural"),
+        customCode=str(garage_prefs.get("customCode") or ""),
+        helmet=garage_prefs.get("helmet") if isinstance(garage_prefs.get("helmet"), dict) else None,
     )

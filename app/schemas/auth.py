@@ -57,5 +57,12 @@ class PublicProfileResponse(BaseModel):
     racesCompleted: int = 0
     championshipsWon: int = 0
     driverOfTheDayCount: int = 0
+    fastestLapsCount: int = 0
+    cleanRacesCount: int = 0
+    rivalRaceWins: int = 0
+    rivalRaceLosses: int = 0
+    recentForm: list = Field(default_factory=list)
     unlockedAchievementsCount: int = 0
     favouriteChassis: str = "procedural"
+    customCode: str = ""
+    helmet: Optional[Dict[str, Any]] = None
