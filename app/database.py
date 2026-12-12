@@ -63,6 +63,28 @@ async def init_db():
             """
         )
 
+        # Registered User Accounts (Cross-device profiles linked to career_profiles.user_id)
+        await db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                user_id TEXT PRIMARY KEY,
+                username TEXT UNIQUE NOT NULL,
+                display_name TEXT NOT NULL,
+                driver_number INTEGER DEFAULT 1,
+                nationality TEXT DEFAULT '',
+                bio TEXT DEFAULT '',
+                accent_color TEXT DEFAULT '#ff2d20',
+                password_hash TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                last_login_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            """
+        )
+        await db.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username));"
+        )
+
         # Career Cloud Profiles (Sync Driver License, XP, R&D points across devices)
         await db.execute(
             """

@@ -11,14 +11,28 @@ router = APIRouter(prefix="/api/career", tags=["Career Cloud Sync"])
 
 
 @router.post("/token")
-async def generate_player_token(user_id: str, driver_name: str):
+async def generate_player_token(
+    user_id: str,
+    driver_name: str,
+    db: aiosqlite.Connection = Depends(get_db),
+):
     """
-    Issue a signed JWT authentication token for a player's cloud profile.
+    Issue a signed JWT authentication token for an anonymous guest's cloud profile.
+    Refuses to mint unauthenticated tokens for user_ids owned by registered accounts.
     """
-    if len(user_id) < 3:
+    clean_id = user_id.strip()
+    if len(clean_id) < 3:
         raise HTTPException(status_code=400, detail="Invalid user_id.")
-    token = create_player_token(user_id.strip(), driver_name.strip())
-    return {"token": token, "userId": user_id, "tokenType": "Bearer"}
+    registered = await (
+        await db.execute("SELECT user_id FROM users WHERE user_id = ?;", (clean_id,))
+    ).fetchone()
+    if registered:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This profile is registered. Please sign in with your username and password.",
+        )
+    token = create_player_token(clean_id, driver_name.strip())
+    return {"token": token, "userId": clean_id, "tokenType": "Bearer"}
 
 
 @router.get("/{user_id}", response_model=CareerProfileResponse)
@@ -74,8 +88,12 @@ async def sync_career_profile(
             detail="Path parameter userId does not match request body userId.",
         )
 
-    # Security check: if token provided or strictly required in production
-    if req.authToken or settings.REQUIRE_AUTH_FOR_CAREER_SYNC:
+    # Security check: always enforce token if this user_id belongs to a registered account,
+    # or if a token was provided, or if REQUIRE_AUTH_FOR_CAREER_SYNC is enabled.
+    is_registered = await (
+        await db.execute("SELECT 1 FROM users WHERE user_id = ?;", (user_id.strip(),))
+    ).fetchone()
+    if is_registered or req.authToken or settings.REQUIRE_AUTH_FOR_CAREER_SYNC:
         if not req.authToken:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,

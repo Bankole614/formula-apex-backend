@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.database import init_db
-from app.routers import leaderboard, tracks, career, music, multiplayer
+from app.routers import auth, leaderboard, tracks, career, music, multiplayer
 
 
 @asynccontextmanager
@@ -33,6 +33,7 @@ app.add_middleware(
 )
 
 # Register Feature Routers
+app.include_router(auth.router)
 app.include_router(leaderboard.router)
 app.include_router(tracks.router)
 app.include_router(career.router)
