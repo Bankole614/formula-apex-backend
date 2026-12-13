@@ -26,6 +26,12 @@ class ConnectedPlayer:
         is_spectator: bool = False,
         is_host: bool = False,
         ws: Optional[WebSocket] = None,
+        driver_code: str = "",
+        driver_number: int = 1,
+        nationality: str = "",
+        username: Optional[str] = None,
+        driver_ovr: Optional[int] = None,
+        helmet: Optional[dict] = None,
     ):
         self.player_id = player_id
         self.name = name
@@ -33,6 +39,12 @@ class ConnectedPlayer:
         self.car_model = car_model
         self.car_color = car_color
         self.driver_id = driver_id
+        self.driver_code = (driver_code or "")[:3].upper()
+        self.driver_number = max(1, min(99, int(driver_number or 1)))
+        self.nationality = (nationality or "")[:4].upper()
+        self.username = username[:24] if isinstance(username, str) and username.strip() else None
+        self.driver_ovr = max(55, min(99, int(driver_ovr))) if isinstance(driver_ovr, (int, float)) else None
+        self.helmet = helmet if isinstance(helmet, dict) else None
         self.is_spectator = is_spectator
         self.is_host = is_host
         self.ready = is_host  # Host is ready by default
@@ -53,6 +65,12 @@ class ConnectedPlayer:
             "carModel": self.car_model,
             "carColor": self.car_color,
             "driverId": self.driver_id,
+            "driverCode": self.driver_code,
+            "driverNumber": self.driver_number,
+            "nationality": self.nationality,
+            "username": self.username,
+            "driverOvr": self.driver_ovr,
+            "helmet": self.helmet,
             "isSpectator": self.is_spectator,
             "isHost": self.is_host,
             "ready": self.ready,
@@ -281,6 +299,12 @@ class RoomManager:
                         driver_id=driver_id,
                         is_spectator=is_spectator,
                         ws=websocket,
+                        driver_code=str(data.get("driverCode") or ""),
+                        driver_number=data.get("driverNumber") or 1,
+                        nationality=str(data.get("nationality") or ""),
+                        username=data.get("username"),
+                        driver_ovr=data.get("driverOvr"),
+                        helmet=data.get("helmet") if isinstance(data.get("helmet"), dict) else None,
                     )
                     await room.add_player(player)
 

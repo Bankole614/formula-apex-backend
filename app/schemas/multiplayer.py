@@ -37,6 +37,12 @@ class ConnectedPlayerState(BaseModel):
     carModel: str
     carColor: str
     driverId: str
+    driverCode: str = ""
+    driverNumber: int = 1
+    nationality: str = ""
+    username: Optional[str] = None
+    driverOvr: Optional[int] = None
+    helmet: Optional[Dict[str, Any]] = None
     isSpectator: bool
     isHost: bool
     ready: bool
