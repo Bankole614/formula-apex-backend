@@ -272,4 +272,8 @@ async def get_public_profile(username: str, db: aiosqlite.Connection = Depends(g
         favouriteChassis=str(garage_prefs.get("model") or "procedural"),
         customCode=str(garage_prefs.get("customCode") or ""),
         helmet=garage_prefs.get("helmet") if isinstance(garage_prefs.get("helmet"), dict) else None,
+        onlineElo=int(stats.get("onlineElo", 1000)),
+        onlineRaces=int(stats.get("onlineRaces", 0)),
+        onlineWins=int(stats.get("onlineWins", 0)),
+        safetyRating=int(stats.get("safetyRating", 85)),
     )

@@ -70,3 +70,7 @@ class PublicProfileResponse(BaseModel):
     favouriteChassis: str = "procedural"
     customCode: str = ""
     helmet: Optional[Dict[str, Any]] = None
+    onlineElo: int = 1000
+    onlineRaces: int = 0
+    onlineWins: int = 0
+    safetyRating: int = 85
