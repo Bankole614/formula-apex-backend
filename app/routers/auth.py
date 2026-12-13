@@ -230,6 +230,66 @@ async def change_password(
     return {"success": True, "message": "Password updated successfully."}
 
 
+@router.get("/api/profiles/leaderboard/top")
+async def get_top_drivers_leaderboard(
+    limit: int = 50,
+    db: aiosqlite.Connection = Depends(get_db),
+):
+    """Return top registered drivers with full career & online rank stats for the Global Top Drivers board."""
+    safe_limit = max(1, min(100, limit))
+    cursor = await db.execute(
+        """
+        SELECT u.user_id, u.username, u.display_name, u.driver_number, u.nationality, u.accent_color,
+               c.team_id, c.level, c.xp, c.stats_json
+        FROM users u
+        LEFT JOIN career_profiles c ON u.user_id = c.user_id
+        ORDER BY COALESCE(c.level, 1) DESC, COALESCE(c.xp, 0) DESC
+        LIMIT ?;
+        """,
+        (safe_limit,),
+    )
+    rows = await cursor.fetchall()
+    drivers = []
+    for r in rows:
+        stats = {}
+        if r["stats_json"]:
+            try:
+                stats = json.loads(r["stats_json"])
+            except Exception:
+                stats = {}
+        garage = stats.get("garagePrefs") if isinstance(stats.get("garagePrefs"), dict) else {}
+        rivalry = stats.get("rivalry") if isinstance(stats.get("rivalry"), dict) else {}
+        drivers.append({
+            "userId": r["user_id"],
+            "username": r["username"],
+            "displayName": r["display_name"],
+            "driverNumber": int(r["driver_number"] or 1),
+            "nationality": r["nationality"] or "",
+            "accentColor": r["accent_color"] or "#ff2d20",
+            "teamId": r["team_id"] or "scuderia",
+            "level": int(r["level"] or 1),
+            "wins": int(stats.get("wins", 0)),
+            "podiums": int(stats.get("podiums", 0)),
+            "racesCompleted": int(stats.get("racesCompleted", 0)),
+            "drivenRacesCount": int(stats.get("drivenRacesCount", stats.get("racesCompleted", 0))),
+            "championshipsWon": int(stats.get("championshipsWon", 0)),
+            "driverOfTheDayCount": int(stats.get("driverOfTheDayCount", 0)),
+            "fastestLapsCount": int(stats.get("fastestLapsCount", 0)),
+            "cleanRacesCount": int(stats.get("cleanRacesCount", 0)),
+            "polesCount": int(stats.get("polesCount", 0)),
+            "totalPositionsGained": int(stats.get("totalPositionsGained", 0)),
+            "difficultyScoreSum": float(stats.get("difficultyScoreSum", 0.0)),
+            "rivalRaceWins": int(rivalry.get("playerRaceWins", 0)),
+            "rivalRaceLosses": int(rivalry.get("rivalRaceWins", 0)),
+            "recentForm": stats.get("recentForm")[-10:] if isinstance(stats.get("recentForm"), list) else [],
+            "onlineElo": int(stats.get("onlineElo", 1000)),
+            "safetyRating": int(stats.get("safetyRating", 85)),
+            "customCode": str(garage.get("customCode") or ""),
+            "helmet": garage.get("helmet") if isinstance(garage.get("helmet"), dict) else None,
+        })
+    return drivers
+
+
 @router.get("/api/profiles/{username}", response_model=PublicProfileResponse)
 async def get_public_profile(username: str, db: aiosqlite.Connection = Depends(get_db)):
     """Fetch a driver's public Superlicence & career stats by handle."""
